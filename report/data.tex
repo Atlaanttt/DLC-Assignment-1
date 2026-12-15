@@ -1,0 +1,66 @@
+\section{Data}
+\subsection{Task 1. What is in the raw files?}
+I read the eight CICFlowMeter CSV files as 32-bit floating-point measurements. The file and weekday were kept for the audit. I stripped header spaces and kept the full label beside a binary target, with zero for BENIGN and one for any attack. I used all 2,830,743 flows and 78 original measurements. \input{source}
+
+Table~\ref{daily} shows why a day can be a shortcut. Monday contains only normal activity by design \cite{cic}. It supplies legitimate traffic for learning normal behaviour and studying false alarms, although it cannot measure attack recall. On Wednesday roughly one flow in three is an attack. The capture schedule would help a model guess the label if the day were an input.
+
+\begin{table}[!ht]
+\caption{Raw flows by capture day. The eight sessions span five days.}
+\label{daily}\centering\small
+\begin{tabular}{lrrr}\toprule
+Day & Benign & Attack & Total\\\midrule
+Monday & 529,918 & 0 & 529,918\\
+Tuesday & 432,074 & 13,835 & 445,909\\
+Wednesday & 440,031 & 252,672 & 692,703\\
+Thursday & 456,752 & 2,216 & 458,968\\
+Friday & 414,322 & 288,923 & 703,245\\\midrule
+Total & 2,273,097 & 557,646 & 2,830,743\\\bottomrule
+\end{tabular}
+\end{table}
+
+The two most frequent attacks were DoS Hulk (231,073) and PortScan (158,930). Heartbleed appeared only 11 times. Fig.~A1 gives the full breakdown. The 2,180 web rows had a damaged separator. I recovered the three names from the intact text after it. The notebook also exports each issue by day and label, so the aggregate counts in Table~\ref{audit} can be traced to a capture.
+
+\begin{table}[!ht]
+\caption{Raw audit. Invalid value counts refer to cells.}
+\label{audit}\centering\footnotesize
+\begin{tabular}{@{}lrl@{}}\toprule
+Finding & Count & Consequence\\\midrule
+Extra exact rows & 331,200 & Test copies can be familiar.\\
+Conflicting vectors & 719 & A single label is ambiguous.\\
+NaN in byte rate & 1,358 & The rate is undefined.\\
+Infinite byte rates & 1,509 & Imputation is needed.\\
+Infinite packet rates & 2,867 & Imputation is needed.\\
+Negative values & 2,446,321 & Window fields dominate.\\
+Constant columns & 8 & No variation to learn.\\
+Identical columns & 14 & Measurements repeat.\\
+Damaged web labels & 2,180 & Family names need repair.\\\bottomrule
+\end{tabular}
+\end{table}
+
+I counted extra copies of each feature and label pair, ignoring the source file. For conflicts I grouped rows by features alone and counted groups with several original labels. Those 719 groups contained 7,144 rows. A conflict between two attack names can disappear in a binary target but still change a family recall estimate. The two counts therefore answer different questions. The same caution applies to columns. Seven of the constant columns are also exact copies of another constant.
+
+\finding{1}{Repeated inputs were the greatest risk to my comparison. A bad rate can be flagged as missing, but a copied test row looks valid and can silently make generalisation appear easier.}
+
+\section{Method}
+\subsection{Task 2. Cleaning and independent splits}
+I removed 14 repeated columns, including the second forward header length. I excluded Destination Port because a fixed service in one lab can identify a particular exercise. This costs useful context, especially for distinguishing a scan from a short connection. Dropping the port after splitting would also be too late. Two flows that differ only by port would then become equal across partitions.
+
+I clipped negative durations, intervals, rates and lengths to zero. For example, 115 durations, 35 forward and 22 backward header lengths were negative. The forward and backward initial windows had 1,001,189 and 1,441,552 negative values respectively. I kept two indicators to distinguish a missing window from a true zero. I marked infinite rates as missing. These are fixed rules. They do not estimate a value from the test distribution.
+
+After these changes I counted 630,961 extra copies and dropped all 622 remaining records belonging to 311 conflicting vectors. Picking a majority label would have made a guess look like ground truth. Removing repeats separately within each split would still leave a copy in each. Instead, I split the 2,199,160 retained rows once by original family, with seed 42. I first reserved 30\% and then divided that subset equally. Table~\ref{splits} gives the result.
+\begin{table}[!ht]
+\caption{Clean partitions and class counts}
+\label{splits}\centering\small
+\begin{tabular}{lrrr}\toprule
+Partition & Benign & Attack & Total\\\midrule
+Train & 1,304,087 & 235,325 & 1,539,412\\
+Validation & 279,447 & 50,427 & 329,874\\
+Test & 279,447 & 50,427 & 329,874\\\bottomrule
+\end{tabular}
+\end{table}
+
+I saved the source row indices in the split manifest. For each retained vector I computed a 64-bit pandas hash without the index, label, day or file. The train/validation, train/test and validation/test intersections all contained zero hashes. This check concerns the cleaned measurements before statistical preprocessing.
+
+I fitted the median imputer, zero-variance filter and standardiser on training rows only \cite{sk}. The fixed transformation $\log(1+x)$ before standardisation compresses long tails. Unlike the logarithm, the median, retained variance mask, mean and scale depend on which rows are observed. Fitting those on the entire dataset would let held-out traffic affect the representation. All three models used the same 64 transformed features.
+
+\finding{2}{The number of extra copies rose by 299,761 after I changed the inputs. That difference convinced me to check equality on the measurements the models actually receive.}

@@ -1,0 +1,92 @@
+\onecolumn\pagestyle{plain}\setlength{\parindent}{0pt}
+{\centering\large\textsc{Appendix A. Evidence}\par}\vspace{6pt}
+{\centering\large\bfseries Task 1. Raw labels and duplicate checks\par}\vspace{8pt}
+{\centering\includegraphics[width=496.0pt]{one5.png}\par}
+\vspace{2pt}{\centering\footnotesize Fig. A1. Task 1. Raw distribution by day and original label.\par}\vspace{8pt}
+{\centering\includegraphics[width=496.0pt]{one6.png}\par}
+\vspace{2pt}{\centering\footnotesize Fig. A2. Task 1. Counting extra rows and vectors with inconsistent labels.\par}\vspace{8pt}
+\smallskip\textit{Observation.} The day totals hide a large difference between attack families. Even the raw data contains only 11 Heartbleed flows.
+\clearpage
+{\centering\large\textsc{Appendix A. Evidence}\par}\vspace{6pt}
+{\centering\large\bfseries Task 1. Audit findings\par}\vspace{8pt}
+{\centering\includegraphics[width=348.6pt]{one7.png}\par}
+\vspace{2pt}{\centering\footnotesize Fig. A3. Task 1. Invalid cells, constants and identical feature columns.\par}\vspace{8pt}
+{\centering\includegraphics[width=348.6pt]{one9.png}\par}
+\vspace{2pt}{\centering\footnotesize Fig. A4. Task 1. Audit summary and implications for evaluation.\par}\vspace{8pt}
+\smallskip\textit{Observation.} Counting cells and counting flows answer different questions. A flow can contain more than one invalid rate or window measurement.
+\clearpage
+{\centering\large\textsc{Appendix A. Evidence}\par}\vspace{6pt}
+{\centering\large\bfseries Task 2. Removing duplicates\par}\vspace{8pt}
+{\centering\includegraphics[width=408.9pt]{one11.png}\par}
+\vspace{2pt}{\centering\footnotesize Fig. A5. Task 2. Repair of the labels and fixed input rules.\par}\vspace{8pt}
+{\centering\includegraphics[width=408.9pt]{one12.png}\par}
+\vspace{2pt}{\centering\footnotesize Fig. A6. Task 2. Counts before and after removing repeated and ambiguous inputs.\par}\vspace{8pt}
+{\centering\includegraphics[width=408.9pt]{one13.png}\par}
+\vspace{2pt}{\centering\footnotesize Fig. A7. Task 2. Stratification, manifest and class totals.\par}\vspace{8pt}
+\smallskip\textit{Observation.} I removed the identifying port before I compared inputs. The higher duplicate count after this step is why I would keep this order.
+\clearpage
+{\centering\large\textsc{Appendix A. Evidence}\par}\vspace{6pt}
+{\centering\large\bfseries Task 2. Independence and preprocessing\par}\vspace{8pt}
+{\centering\includegraphics[width=496.0pt]{one14.png}\par}
+\vspace{2pt}{\centering\footnotesize Fig. A8. Task 2. Pairwise intersections of cleaned feature hashes.\par}\vspace{8pt}
+{\centering\includegraphics[width=496.0pt]{one15.png}\par}
+\vspace{2pt}{\centering\footnotesize Fig. A9. Task 2. Fitting on train and transforming validation and test separately.\par}\vspace{8pt}
+\smallskip\textit{Observation.} Each pair has zero common hashes. The imputer, filter and scaler were fitted only on training rows.
+\clearpage
+{\centering\large\textsc{Appendix A. Evidence}\par}\vspace{6pt}
+{\centering\large\bfseries Task 3. Baseline selection\par}\vspace{8pt}
+{\centering\includegraphics[width=496.0pt]{two1.png}\par}
+\vspace{2pt}{\centering\footnotesize Fig. A10. Task 3. Model settings and tuning sample.\par}\vspace{8pt}
+{\centering\includegraphics[width=496.0pt]{two2.png}\par}
+\vspace{2pt}{\centering\footnotesize Fig. A11. Task 3. Validation AP for all four candidates.\par}\vspace{8pt}
+{\centering\includegraphics[width=496.0pt]{two3.png}\par}
+\vspace{2pt}{\centering\footnotesize Fig. A12. Task 3. Full training runs and validation scores.\par}\vspace{8pt}
+\smallskip\textit{Observation.} A 31-leaf limit gave the best validation AP during tuning. Fitting HGB on all training examples changed its validation score.
+\clearpage
+{\centering\large\textsc{Appendix A. Evidence}\par}\vspace{6pt}
+{\centering\large\bfseries Task 4. Model and training loop\par}\vspace{8pt}
+{\centering\includegraphics[width=417.5pt]{two5.png}\par}
+\vspace{2pt}{\centering\footnotesize Fig. A13. Task 4. Network definition and trainable parameter count.\par}\vspace{8pt}
+{\centering\includegraphics[width=417.5pt]{two7.png}\par}
+\vspace{2pt}{\centering\footnotesize Fig. A14. Task 4. Adam updates, validation stopping rule and best checkpoint.\par}\vspace{8pt}
+\smallskip\textit{Observation.} I saved the state with the best AP. For seed 42 the weights from epoch 15 were used even though training continued for three epochs.
+\clearpage
+{\centering\large\textsc{Appendix A. Evidence}\par}\vspace{6pt}
+{\centering\large\bfseries Task 4. Repeated training\par}\vspace{8pt}
+{\centering\includegraphics[width=481.7pt]{two8.png}\par}
+\vspace{2pt}{\centering\footnotesize Fig. A15. Task 4. Individual runs, mean, sample standard deviation and total time.\par}\vspace{8pt}
+{\centering\includegraphics[width=481.7pt]{two9.png}\par}
+\vspace{2pt}{\centering\footnotesize Fig. A16. Task 4. Per-epoch training and validation loss and validation AP.\par}\vspace{8pt}
+\smallskip\textit{Observation.} The three AP values were close. The variation in elapsed time was much larger in relative terms.
+\clearpage
+{\centering\large\textsc{Appendix A. Evidence}\par}\vspace{6pt}
+{\centering\large\bfseries Task 5. Frozen thresholds and test metrics\par}\vspace{8pt}
+{\centering\includegraphics[width=431.7pt]{three1.png}\par}
+\vspace{2pt}{\centering\footnotesize Fig. A17. Task 5. Validation thresholds and prediction times for 10,000 flows.\par}\vspace{8pt}
+{\centering\includegraphics[width=431.7pt]{three2.png}\par}
+\vspace{2pt}{\centering\footnotesize Fig. A18. Task 5. One test prediction pass per model and all comparison metrics.\par}\vspace{8pt}
+\smallskip\textit{Observation.} I set the thresholds before scoring the test set. The neural network ranked attacks best, while HGB achieved the highest F1.
+\clearpage
+{\centering\large\textsc{Appendix A. Evidence}\par}\vspace{6pt}
+{\centering\large\bfseries Task 5. Errors by family\par}\vspace{8pt}
+{\centering\includegraphics[width=496.0pt]{three3.png}\par}
+\vspace{2pt}{\centering\footnotesize Fig. A19. Task 5. Confusion matrix and projected daily false alarms.\par}\vspace{8pt}
+{\centering\includegraphics[width=496.0pt]{three4.png}\par}
+\vspace{2pt}{\centering\footnotesize Fig. A20. Task 5. Per-family detections and test counts for the selected model.\par}\vspace{8pt}
+\smallskip\textit{Observation.} The overall recall hides the 61 missed Bot examples. I kept counts alone for the three smallest families.
+\clearpage
+{\centering\large\textsc{Appendix A. Evidence}\par}\vspace{6pt}
+{\centering\large\bfseries Task 5. Inspecting individual errors\par}\vspace{8pt}
+{\centering\includegraphics[width=496.0pt]{three5.png}\par}
+\vspace{2pt}{\centering\footnotesize Fig. A21. Task 5. Five false negatives and five false positives with class medians.\par}\vspace{8pt}
+\smallskip\textit{Observation.} Four of the five missed attacks had at most three packets. All five benign alerts had at most one backward packet.
+\clearpage
+{\centering\large\textsc{Appendix A. Evidence}\par}\vspace{6pt}
+{\centering\large\bfseries Task 6. Deliberately leaky benchmark\par}\vspace{8pt}
+{\centering\includegraphics[width=496.0pt]{three7.png}\par}
+\vspace{2pt}{\centering\footnotesize Fig. A22. Task 6. Random split without deduplication and preprocessing on all rows.\par}\vspace{8pt}
+{\centering\includegraphics[width=496.0pt]{three8.png}\par}
+\vspace{2pt}{\centering\footnotesize Fig. A23. Task 6. Test records also present in training.\par}\vspace{8pt}
+{\centering\includegraphics[width=496.0pt]{three9.png}\par}
+\vspace{2pt}{\centering\footnotesize Fig. A24. Task 6. Clean and naive metrics for the same tree configuration.\par}\vspace{8pt}
+\smallskip\textit{Observation.} A raw row match includes its label. Matching only the model inputs gives a larger overlap because several measurements were removed.

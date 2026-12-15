@@ -1,0 +1,40 @@
+\section{Leakage Experiment}
+\subsection{Task 6. What changes when copies can cross the split?}
+I repeated HGB with the same 31-leaf limit, learning rate and number of iterations. This time I left all raw rows in place and fitted preprocessing on all flows. I kept the random, family-stratified split rule and the same feature definitions. The naive split had 1,981,520 training rows, 424,611 validation rows and 424,612 test rows.
+
+Of those test rows, 58,491 (13.78\%) matched a training row on all raw features and the label. Ignoring the label gave 58,624 matches. On the retained measurements the count reached 103,606 (24.40\%). This last figure counts test rows with at least one training match, not pairs of rows.
+
+\begin{table}[!ht]
+\caption{HGB under two evaluation protocols. Differences use unrounded scores.}
+\label{leak}\centering\small
+\begin{tabular}{@{}lrrr@{}}\toprule
+Measure & Clean & Naive & Naive minus clean\\\midrule
+PR-AUC & 0.998783 & 0.998883 & $+0.000101$\\
+F1 & 0.996576 & 0.996238 & $-0.000338$\\
+Precision & 0.997536 & 0.995334 & $-0.002202$\\
+Recall & 0.995617 & 0.997143 & $+0.001525$\\
+FPR & 0.000444 & 0.001147 & $+0.000703$\\
+ROC-AUC & 0.999873 & 0.999714 & $-0.000159$\\
+Accuracy & 0.998954 & 0.998516 & $-0.000438$\\
+Training (s) & 23.75 & 34.55 & $+10.80$\\
+ms per 10,000 & 21.160 & 25.042 & $+3.882$\\\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{leak} shows a small increase in AP. Recognisable copies can make ranking easier, and the naive preprocessing uses information from held-out rows. But the attack fraction also rose from 15.29\% to 19.70\%. This matters because precision depends on prevalence. The two protocols do not isolate the effect of one change.
+
+Precision moved most in absolute terms among the classification metrics, falling by 0.2202 percentage points. The validation rule picked a lower cut (0.527783 versus 0.566751). The naive model caught a larger share of attacks but raised more false alarms per benign flow. In relative terms the false positive rate was about 2.58 times as high. These changes explain why F1 fell even though AP increased.
+
+As a reviewer I would request the preprocessing fit calls, feature list and split manifest. I would reconstruct the retained inputs, compare hashes across partitions and check which data selected the thresholds. Published accuracy alone would not reveal the 58,491 copies.
+
+\finding{6}{The naive experiment gave higher AP and recall, yet precision fell. I would reject the naive score as evidence of performance on new inputs even if its value were lower than the clean result.}
+
+\section{Discussion and Limitations}
+The vendor's claim of 99.9\% accuracy needs a population, a split rule and a threshold. My clean tree accuracy of 99.8954\% rounds to that same number at one decimal place. It still corresponds to 345 errors. For an analyst, the balance of false alarms and missed attacks is more informative than the rounded figure.
+
+Zero exact overlap is a limited guarantee. Flows from the same capture and attack episode can be similar without being identical. A random split cannot establish performance on a future week or an unseen attack family. Deduplication also changes the traffic mix. In particular, I cannot treat the test frequencies as an estimate of what a real organisation will see.
+
+Published work documents problems with CIC-IDS2017 labels \cite{eng}. I repaired damaged names but could not check the underlying labels from packet captures. The next evaluation I would run is a time-separated experiment with thresholds fixed in advance. I would report both the attack families present on the held-out day and the false alarms per million benign flows.
+
+\section{Conclusion}
+The MLP achieved the highest test AP, 0.999486. For a queue with a fixed alert threshold, HGB produced 202 fewer false alarms and 146 fewer missed attacks. The most important result for me was that removing the port changed which flows counted as duplicates. A credible comparison starts by defining what the model is allowed to see.

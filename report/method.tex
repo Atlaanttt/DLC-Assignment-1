@@ -1,0 +1,19 @@
+\subsection{Task 3. Classical baselines}
+Logistic regression (LR) measures how far an additive score can go after scaling and log transformation. I used balanced class weights so errors on the smaller attack class receive more weight. A histogram gradient boosting model (HGB) asks a different question. Can an ensemble of simple decisions handle the interactions that a linear classifier misses? For example, a low packet count may mean different things for short and long flows. A tree can split on duration first and use a different packet boundary in each branch.
+
+I used a fixed stratified sample of 150,000 training rows for both searches. Each candidate was scored on the full validation set. My primary metric was PR-AUC, computed as average precision (AP), the sum of precision weighted by the increase in recall at each threshold. A model that labels everything benign would already have about 84.7\% test accuracy while detecting no attacks. AP instead rewards ranking real attacks ahead of benign flows.
+
+\input{grid}
+
+\subsection{Task 4. Neural detector}
+My PyTorch network \cite{torch} has two fully connected hidden layers of 64 and 32 units. I applied ReLU and 20\% dropout after each hidden layer. The final unit produces a single logit. During training I used the weighted binary cross-entropy loss with logits. With $p$ denoting the sigmoid of the logit, the loss for one flow is
+\begin{equation}
+ \ell=-w\,y\log p-(1-y)\log(1-p),\qquad
+ w\approx 5.54.
+\end{equation}
+I divided the 1,304,087 benign training examples by the 235,325 attacks to get $w$. The weight multiplies only the positive term. It makes the total class weights equal without resampling flows. It also changes the score scale, so a threshold of 0.5 is not automatically appropriate.
+
+I shuffled batches of 4,096 rows and used Adam with learning rate 0.003 and weight decay $10^{-5}$. I allowed 20 epochs, saving the weights whenever validation AP improved. Three consecutive epochs without improvement ended a run. I restored the best weights even when the run reached the cap. Choosing the epoch on test scores would make the test set part of training.
+
+I fixed seed 42 for splitting, the classical models and the MLP used in the comparison. I repeated training with seeds 43 and 44 on exactly the same rows. This separates variation from initialisation, shuffling and dropout from variation due to different splits.
+\input{seeds}

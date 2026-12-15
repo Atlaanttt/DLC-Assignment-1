@@ -1,0 +1,19 @@
+Table~\ref{runs} shows the three runs. The MLP has 6,273 trainable parameters and took 112.80 seconds in total. In Fig.~\ref{curve}, the first run's training loss fell from 0.1403 to 0.0242. Validation AP peaked at epoch 15. Three more epochs lowered training loss slightly but did not improve the selected score.
+\begin{table}[!ht]
+\caption{MLP validation results across initialisations}
+\label{runs}\centering\small
+\begin{tabular}{rrrr}\toprule
+Seed & Best epoch & Validation AP & Fit (s)\\\midrule
+42 & 15 & 0.999529 & 34.54\\
+43 & 12 & 0.999521 & 25.66\\
+44 & 16 & 0.999550 & 52.60\\\midrule
+Mean & & 0.999533 & 37.60\\
+Sample SD & & 0.000015 & 13.73\\\bottomrule
+\end{tabular}
+\end{table}
+\begin{figure}[!ht]
+\centering\includegraphics[width=\columnwidth]{learning.pdf}
+\caption{Loss for seed 42 (left) and validation AP by seed (right). BCE denotes binary cross-entropy.}
+\label{curve}
+\end{figure}
+\finding{4}{The best epochs differed by four, yet the AP range was only 0.000029. I would treat a difference of that size cautiously. These runs tell me about training randomness on one split, not the uncertainty on another network.}

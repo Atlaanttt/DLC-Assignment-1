@@ -1,0 +1,14 @@
+Table~\ref{grid} lists every setting I tried. I selected the largest validation AP in each pair, then refitted the models on all 1,539,412 training rows. LR used an L2 penalty with a maximum of 2,000 iterations. HGB used 80 rounds, learning rate 0.12 and no internal early stopping.
+\begin{table}[!ht]
+\caption{Validation search on a common training sample}
+\label{grid}\centering\small
+\begin{tabular}{llr}\toprule
+Model & Varied setting & Validation AP\\\midrule
+LR & $\alpha=100$ & 0.966279\\
+LR & $\alpha=1$ & 0.976239\\
+HGB & 15 leaves & 0.999761\\
+HGB & 31 leaves & 0.999867\\\bottomrule
+\end{tabular}
+\end{table}
+
+\finding{3}{The simpler tree setting already exceeded the stronger LR result by 0.023522 AP. That made the tree the benchmark I wanted the neural network to beat. The gain from increasing the leaf limit itself was only 0.000106.}

@@ -1,0 +1,21 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{graphicx,booktabs,amsmath}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Leakage-Free Data Preparation and MLP-Based Intrusion Detection},pdfauthor={Abylaikhan Malikuly}}
+\newcommand{\finding}[2]{\par\smallskip\noindent\textit{Task #1 conclusion.} #2\par}
+\begin{document}
+\title{Leakage-Free Data Preparation and MLP-Based Intrusion Detection}
+\author{\IEEEauthorblockN{Abylaikhan Malikuly}
+\IEEEauthorblockA{Astana IT University\\Deep Learning in Cybersecurity, Assignment 1}}
+\maketitle
+{\noindent\small\bfseries\textit{Abstract.}~\ignorespaces
+\input{abstract}
+\par}\vspace{4pt}
+\section{Introduction}
+A detector with 99.9\% accuracy sounds useful until someone has to review its alerts. In a million flows, even a small error rate can mean hundreds of investigations. Accuracy also hides the difference between missing an attack and flagging a legitimate connection. I wanted to find out which errors I would actually see if I used a model trained on CIC-IDS2017 \cite{cic,sharaf}.
+
+A second question is what counts as a new example. A network flow is represented here by statistics such as packet counts, lengths and time intervals. Two files can contain the same measurements. Even different rows in one file can become identical after a column is removed. If one copy is used for training and another for testing, the score partly measures how well the model handles an input it has already seen.
+
+I treated each distinct set of retained measurements as one example. I compared a linear classifier, a tree ensemble and a neural network under this rule. I then repeated the tree experiment with duplicate rows and global preprocessing to measure how sensitive the result was to those choices. The executed notebook and exported Git history accompany this report.

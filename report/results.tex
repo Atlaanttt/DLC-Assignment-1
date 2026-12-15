@@ -1,0 +1,66 @@
+\section{Results}
+\subsection{Task 5. Model comparison}
+For each model I maximised validation F1, choosing the lowest threshold in a tie. I froze these thresholds and made one test prediction pass per model. I reused the resulting scores for every analysis below. Table~\ref{test} gives both ranking metrics and performance at the selected thresholds.
+
+\begin{table}[!ht]
+\caption{Clean test results and computational cost. The threshold was chosen on validation.}
+\label{test}\centering\small
+\begin{tabular}{@{}lrrr@{}}\toprule
+Measure & LR & HGB & MLP\\\midrule
+Threshold & 0.750437 & 0.566751 & 0.783306\\
+PR-AUC (AP) & 0.976809 & 0.998783 & \textbf{0.999486}\\
+F1 & 0.935156 & \textbf{0.996576} & 0.993126\\
+Precision & 0.928087 & 0.997536 & 0.993530\\
+Recall & 0.942332 & 0.995617 & 0.992722\\
+False positive rate & 0.013176 & 0.000444 & 0.001167\\
+ROC-AUC & 0.995741 & 0.999873 & 0.999882\\
+Accuracy & 0.980023 & 0.998954 & 0.997899\\\midrule
+Training (s) & 102.57 & 23.75 & 34.54\\
+ms per 10,000 flows & 0.895 & 21.160 & 2.008\\\bottomrule
+\end{tabular}
+\end{table}
+
+I ran LR and HGB on an Intel Core i3-1220P and the MLP on an NVIDIA GeForce RTX 2050. The laptop had 16 GB of RAM. I measured each final fit separately from tuning. The neural training time includes validation and early stopping for seed 42. Inference time is the median of seven predictions after one warm-up on 10,000 prepared rows, including GPU transfers for the MLP. These timings exclude flow collection and preprocessing.
+
+The MLP ranked attacks best and scored a batch about ten times faster than HGB. At the chosen threshold, however, HGB had both higher precision and higher recall. The two results are compatible. AP measures ranking across thresholds, whereas F1 describes one operating point. The fitted HGB validation AP of 0.999136 was lower than its score during tuning. A larger training set can change histogram boundaries and fitted trees.
+
+\subsection{What would an analyst see?}
+Table~\ref{cm} shows the MLP decisions. Its false positive rate was $326/279{,}447$. A million benign flows would produce about 1,167 false alarms at that rate. A million total flows with the test class mix would instead produce $10^6(326/329{,}874)$, or about 988. The number of legitimate flows is the difference between those estimates.
+\begin{table}[!ht]
+\caption{MLP confusion matrix in flows, seed 42}
+\label{cm}\centering\small
+\begin{tabular}{lrr}\toprule
+Actual label & Predicted benign & Predicted attack\\\midrule
+Benign & 279,121 & 326\\
+Attack & 367 & 50,060\\\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{family} separates absolute misses from rates. DoS Hulk accounted for 186 of 367 misses despite high recall. Bot had 61 misses among just 210 examples. I report the three smallest families as counts only. A single detection would change the Heartbleed fraction by one half.
+\begin{table}[!ht]
+\caption{MLP detections by attack family on the clean test set}
+\label{family}\centering\small
+\begin{tabular}{@{}lrr@{}}\toprule
+Attack family & Detected / total & Recall (\%)\\\midrule
+DoS Hulk & 25,717 / 25,903 & 99.28\\
+Bot & 149 / 210 & 70.95\\
+SSH-Patator & 446 / 483 & 92.34\\
+Web brute force & 196 / 220 & 89.09\\
+DoS GoldenEye & 1,532 / 1,542 & 99.35\\
+DDoS & 19,193 / 19,202 & 99.95\\
+DoS slowloris & 798 / 806 & 99.01\\
+Web XSS & 91 / 98 & 92.86\\
+DoS Slowhttptest & 778 / 784 & 99.23\\
+FTP-Patator & 884 / 890 & 99.33\\
+PortScan & 276 / 278 & 99.28\\\midrule
+Infiltration & 0 / 6 & \\
+Web SQL injection & 0 / 3 & \\
+Heartbleed & 0 / 2 & \\\bottomrule
+\end{tabular}
+\end{table}
+
+I sampled five false negatives and five false positives with seed 42. Four missed attacks lasted less than a millisecond and had at most three packets. The exception was a web brute force flow lasting 21.4 seconds. All five false alarms had at most one backward packet. One benign flow scored 0.78342, barely above the cut, but another scored 0.99945. Raising the threshold slightly would leave the latter alert in place.
+
+The medians across all errors support part of this pattern. A missed attack lasted 643 microseconds and had one backward packet at the median. A detected attack lasted 63.15 seconds and had five backward packets. Short exchanges give the classifier less evidence about behaviour. These comparisons describe the errors and do not establish their cause.
+
+\finding{5}{I would use the MLP for ranking a review queue. For automatic alerts at these thresholds I would choose HGB. It reduced false alarms from 326 to 124 and missed 221 attacks instead of 367. Its extra 19 ms per 10,000 scores looks affordable for that reduction on this machine.}
