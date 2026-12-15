@@ -1,0 +1,20 @@
+day,label,extra,conflict,NaN Flow Bytes/s,Inf Flow Bytes/s,Inf Flow Packets/s,negative Flow Duration,negative Flow Bytes/s,negative Flow Packets/s,negative Flow IAT Mean,negative Flow IAT Max,negative Flow IAT Min,negative Fwd IAT Min,negative Fwd Header Length,negative Bwd Header Length,negative Fwd Header Length.1,negative Init_Win_bytes_forward,negative Init_Win_bytes_backward,negative min_seg_size_forward
+Friday,BENIGN,19229,22,47,342,389,47,46,47,47,47,490,0,0,0,0,188962,237068,0
+Friday,Bot,13,0,0,10,10,0,0,0,0,0,0,0,0,0,0,0,0,0
+Friday,DDoS,11,6,0,2,2,0,0,0,0,0,19,6,0,0,0,0,46528,0
+Friday,PortScan,68111,1053,0,126,126,0,0,0,0,0,0,0,0,0,0,7,64,0
+Monday,BENIGN,36991,33,64,373,437,15,9,15,15,15,512,0,23,17,23,224495,299094,23
+Thursday,BENIGN,61750,629,38,304,342,15,14,15,15,15,615,0,0,0,0,184344,266704,0
+Thursday,Infiltration,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,3,0
+Thursday,Web Attack � Brute Force,37,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+Thursday,Web Attack � Sql Injection,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+Thursday,Web Attack � XSS,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,17,0
+Tuesday,BENIGN,34545,33,201,60,261,17,0,17,17,17,499,0,11,5,11,200128,255093,11
+Tuesday,FTP-Patator,2005,0,0,3,3,0,0,0,0,0,4,0,0,0,0,0,1494,0
+Tuesday,SSH-Patator,2678,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,12,0
+Wednesday,BENIGN,46902,49,59,289,348,21,16,21,21,21,581,0,1,0,1,203253,261022,1
+Wednesday,DoS GoldenEye,11,0,0,0,0,0,0,0,0,0,5,3,0,0,0,0,2579,0
+Wednesday,DoS Hulk,58224,5317,949,0,949,0,0,0,0,0,159,8,0,0,0,0,67060,0
+Wednesday,DoS Slowhttptest,271,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3172,0
+Wednesday,DoS slowloris,422,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1642,0
+Wednesday,Heartbleed,0,0,0,0,0,0,0,0,0,0,4,0,0,0,0,0,0,0
