@@ -1,0 +1,15 @@
+Family,Hit,Total,Miss,Recall
+Bot,149,210,61,0.7095
+DDoS,19193,19202,9,0.9995
+DoS GoldenEye,1532,1542,10,0.9935
+DoS Hulk,25717,25903,186,0.9928
+DoS Slowhttptest,778,784,6,0.9923
+DoS slowloris,798,806,8,0.9901
+FTP-Patator,884,890,6,0.9933
+Heartbleed,0,2,2,counts only
+Infiltration,0,6,6,counts only
+PortScan,276,278,2,0.9928
+SSH-Patator,446,483,37,0.9234
+Web Attack: Brute Force,196,220,24,0.8909
+Web Attack: Sql Injection,0,3,3,counts only
+Web Attack: XSS,91,98,7,0.9286
