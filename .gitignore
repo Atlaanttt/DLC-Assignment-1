@@ -1,0 +1,12 @@
+data/
+.venv/
+.ipynb_checkpoints/
+__pycache__/
+*.zip
+*.pt
+*.csv
+!results/*.csv
+*.session
+*.log
+executed.ipynb
+git-history.txt
